@@ -16,17 +16,23 @@ jobs:
     name: Read runtime config
     runs-on: ubuntu-latest
     outputs:
+      kind: ${{ steps.read.outputs.kind }}
       lab: ${{ steps.read.outputs.lab }}
     steps:
       - uses: actions/checkout@v4
-      - name: Read lab number
+      - name: Read submission kind
         id: read
         run: |
-          LAB=$(.github/scripts/lab_number.sh)
-          echo "lab=$LAB" >> $GITHUB_OUTPUT
-    
+          KIND=$(.github/scripts/submission_kind.sh)
+          echo "kind=$KIND" >> $GITHUB_OUTPUT
+          if [ "$KIND" = "lab" ]; then
+            LAB=$(.github/scripts/lab_number.sh)
+            echo "lab=$LAB" >> $GITHUB_OUTPUT
+          fi
+
   autograder:
     needs: runtime_config
+    if: needs.runtime_config.outputs.kind == 'lab'
     uses: sitnikovik/abds/.github/workflows/energosbyt.lab.yml@master
     with:
       lab: ${{ needs.runtime_config.outputs.lab }}
