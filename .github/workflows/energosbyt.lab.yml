@@ -32,7 +32,9 @@ jobs:
 
   autograder:
     needs: runtime_config
-    if: needs.runtime_config.outputs.kind == 'lab'
+    # The template repo is a starting point, not a submission:
+    # run student checks everywhere except the template itself
+    if: needs.runtime_config.outputs.kind == 'lab' && github.repository != 'sitnikovik/abds-template'
     uses: sitnikovik/abds/.github/workflows/energosbyt.lab.yml@master
     with:
       lab: ${{ needs.runtime_config.outputs.lab }}

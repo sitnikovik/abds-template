@@ -27,5 +27,7 @@ jobs:
 
   term_logging:
     needs: runtime_config
-    if: needs.runtime_config.outputs.kind == 'term'
+    # The template repo is a starting point, not a submission:
+    # run student checks everywhere except the template itself
+    if: needs.runtime_config.outputs.kind == 'term' && github.repository != 'sitnikovik/abds-template'
     uses: sitnikovik/abds/.github/workflows/reusable_term_logging.yml@master
