@@ -5,6 +5,29 @@
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/),
 и этот проект придерживается [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [v1.1.0] - 2026-12-26
+
+### Добавлено
+
+- Поддержка курсовой работы наравне с лабораторными
+- CI-воркфлоу `Term Logging` (`.github/workflows/term.logging.yml`):
+читает тему из `.termrc` и вызывает проверку курсовой в репозитории курса
+- Скрипт определения типа сдачи [.github/scripts/submission_kind.sh](.github/scripts/submission_kind.sh):
+`.termrc` имеет приоритет над `.labrc`, поддерживается `TERM=logging`
+- Раздел «Курсовая работа» в `CONTRIBUTING.md`: сдача через `.termrc` одним финальным Pull Request
+- Ссылка на задание курсовой, бейдж `term` и выбор статус-чека в защите ветки
+по типу работы (`autograder` — лабораторные, `term_logging` — курсовая) в `README.md`
+
+### Изменено
+
+- Лабораторные проверки ограждены типом сдачи: `energosbyt.lab.yml`
+запускается только при `.labrc`
+
+### Исправлено
+
+- Бейдж `labs` в `README.md` ссылался на несуществующий воркфлоу
+`energosbyt.energosbyt.lab.yml` (двойной префикс)
+
 ## [v1.0.0] - 2026-10-30
 
 ### Добавлено

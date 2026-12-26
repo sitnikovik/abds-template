@@ -1,0 +1,33 @@
+name: Term Logging
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  runtime_config:
+    name: Read runtime config
+    runs-on: ubuntu-latest
+    outputs:
+      kind: ${{ steps.read.outputs.kind }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read submission kind
+        id: read
+        run: |
+          KIND=$(.github/scripts/submission_kind.sh)
+          echo "kind=$KIND" >> $GITHUB_OUTPUT
+
+  term_logging:
+    needs: runtime_config
+    # The template repo is a starting point, not a submission:
+    # run student checks everywhere except the template itself
+    if: needs.runtime_config.outputs.kind == 'term' && github.repository != 'sitnikovik/abds-template'
+    uses: sitnikovik/abds/.github/workflows/reusable_term_logging.yml@master
