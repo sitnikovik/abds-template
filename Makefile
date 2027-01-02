@@ -3,16 +3,19 @@
 .DEFAULT_GOAL = run
 
 include .env.local
+AIRFLOW_UID := $(shell id -u)
 export
 
 COMPOSE = docker compose --env-file .env.local
 
 # Runs all services in detached mode.
 run:
+	mkdir -p volume/airflow
 	$(COMPOSE) up -d --build --wait
 
 # Runs all services without detached mode (for debugging).
 rund:
+	mkdir -p volume/airflow
 	$(COMPOSE) up --build
 
 # Shows all service statuses.
@@ -71,3 +74,14 @@ streamer-stop:
 # Shows service logs.
 logs:
 	$(COMPOSE) logs
+
+.PHONY: airflow-wait demo-orphan demo-fix
+
+airflow-wait:
+	@curl -fsS --retry 60 --retry-delay 5 --retry-connrefused --max-time 5 http://localhost:$(AIRFLOW_PORT)/healthz
+
+demo-orphan:
+	./scripts/ch.sh --distributed_foreground_insert=1 --query "INSERT INTO energosbyt.fact_payments_dist VALUES (1001, 1001, 500, '2023-12-10', '2023-12-09 12:00:00')"
+
+demo-fix:
+	./scripts/ch.sh --mutations_sync=2 --query "ALTER TABLE energosbyt.fact_payments ON CLUSTER energosbyt DELETE WHERE realty_id = 1001 AND user_id = 1001 AND price = 500 AND invoice_deadline = '2023-12-10' AND created_at = '2023-12-09 12:00:00'"
