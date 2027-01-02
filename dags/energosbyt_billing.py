@@ -11,10 +11,10 @@ from airflow.sdk.bases.hook import BaseHook
 MOSCOW = ZoneInfo("Europe/Moscow")
 
 ORPHANS = """
-    FROM fact_payments_dist
+    FROM energosbyt.fact_payments_dist
     WHERE toStartOfMonth(invoice_deadline) = addMonths({month:Date}, 1)
       AND (realty_id, invoice_deadline) GLOBAL NOT IN (
-          SELECT realty_id, deadline FROM fact_invoice_dist
+          SELECT realty_id, deadline FROM energosbyt.fact_invoice_dist
           WHERE toStartOfMonth(deadline) = addMonths({month:Date}, 1)
       )
 """
@@ -59,11 +59,11 @@ def energosbyt_billing():
                 SELECT {month:Date}, i.realty_id, r.address,
                        sum(i.price) AS charged, sum(p.amount) AS paid,
                        toInt64(charged) - toInt64(paid)
-                FROM fact_invoice_dist AS i
-                GLOBAL INNER JOIN dim_realty_dist AS r ON r.id = i.realty_id
+                FROM energosbyt.fact_invoice_dist AS i
+                GLOBAL INNER JOIN energosbyt.dim_realty_dist AS r ON r.id = i.realty_id
                 GLOBAL LEFT JOIN (
                     SELECT realty_id, invoice_deadline, sum(price) AS amount
-                    FROM fact_payments_dist
+                    FROM energosbyt.fact_payments_dist
                     WHERE toStartOfMonth(invoice_deadline) = addMonths({month:Date}, 1)
                     GROUP BY realty_id, invoice_deadline
                 ) AS p ON p.realty_id = i.realty_id AND p.invoice_deadline = i.deadline
@@ -77,7 +77,7 @@ def energosbyt_billing():
         params = {"month": month}
         with ch_client() as client:
             expected = client.query("""
-                SELECT count(), sum(price) FROM fact_invoice_dist
+                SELECT count(), sum(price) FROM energosbyt.fact_invoice_dist
                 WHERE toStartOfMonth(deadline) = addMonths({month:Date}, 1)
             """, parameters=params).first_row
             rows, charged, paid = client.query("""
